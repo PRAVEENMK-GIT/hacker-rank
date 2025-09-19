@@ -1,0 +1,240 @@
+# SQL Theory and Practice Notes
+
+## Database Theory Fundamentals
+
+### 1. Relational Database Concepts
+
+**Primary Key**: A unique identifier for each record in a table. It ensures:
+- Uniqueness: No two records can have the same primary key
+- Non-null: Primary key cannot be null
+- Immutability: Should not change once assigned
+
+**Foreign Key**: A field that references the primary key of another table, establishing relationships between tables.
+
+**Table Structure**: Consists of:
+- **Columns (Fields)**: Define the data type and constraints
+- **Rows (Records)**: Actual data entries
+- **Schema**: The blueprint defining table structure
+
+### 2. SQL Query Components
+
+**Basic SELECT Structure**:
+```sql
+SELECT column1, column2, ...
+FROM table_name
+WHERE condition
+ORDER BY column
+```
+
+**JOIN Operations**: Used to combine data from multiple tables:
+- **INNER JOIN**: Returns records matching in both tables
+- **LEFT JOIN**: Returns all records from left table, matching from right
+- **RIGHT JOIN**: Returns all records from right table, matching from left
+
+**Aggregate Functions**: Perform calculations on multiple rows:
+- `COUNT()`: Count number of records
+- `SUM()`: Add up numeric values
+- `AVG()`: Calculate average
+- `MIN()/MAX()`: Find minimum/maximum values
+
+**String Functions**:
+- `CONCAT()`: Combine strings
+- `SUBSTRING()`: Extract part of string
+- `UPPER()/LOWER()`: Change case
+
+---
+
+## Question 1: Employee Count Analysis
+
+### Problem Statement
+Find companies that have more than 10,000 employees and return their IDs.
+
+### Database Schema
+```
+COMPANY Table:
+- ID (Integer, Primary Key): Company identifier [1, 1000]
+- NAME (String): Company name [1, 100] characters
+- EMPLOYEES (Integer): Total number of employees
+```
+
+### Sample Data Analysis
+| ID | Company | Employees | > 10,000? |
+|----|---------|-----------|-----------|
+| 1  | Adobe   | 28,085    | ✓         |
+| 2  | Flipkart| 35,543    | ✓         |
+| 3  | Amazon  | 1,089     | ✗         |
+| 4  | Paytm   | 9,982     | ✗         |
+| 5  | BookMyShow| 5,589   | ✗         |
+| 6  | Oracle  | 4,003     | ✗         |
+| 7  | NIIT    | 57,782    | ✓         |
+| 8  | Samsung | 2,000     | ✗         |
+| 9  | TCS     | 10,046    | ✓         |
+| 10 | Wipro   | 3,500     | ✗         |
+
+### SQL Solution
+```sql
+SELECT ID
+FROM COMPANY
+WHERE EMPLOYEES > 10000;
+```
+
+### Key Concepts Used
+- **WHERE clause**: Filtering records based on conditions
+- **Comparison operators**: Using `>` for numerical comparison
+- **Simple SELECT**: Retrieving specific columns
+
+### Expected Output
+```
+1
+2
+7
+9
+```
+
+---
+
+## Question 2: Student Performance Analysis
+
+### Problem Statement
+Find students with total marks less than 100 across all three subjects and return their roll number and name.
+
+### Database Schema
+```
+student_information Table:
+- roll_number (Integer, Primary Key): Student identifier
+- name (String): Student name
+
+examination_marks Table:
+- roll_number (Integer, Primary Key): Student identifier
+- subject_one (Integer): Marks in first subject
+- subject_two (Integer): Marks in second subject
+- subject_three (Integer): Marks in third subject
+```
+
+### Sample Data Analysis
+| Roll | Name | Sub1 | Sub2 | Sub3 | Total | < 100? |
+|------|------|------|------|------|-------|--------|
+| 1    | Sheila| 32   | 48   | 64   | 144   | ✗      |
+| 2    | Rachel| 24   | 21   | 25   | 70    | ✓      |
+| 3    | Christopher| 55| 12  | 10   | 77    | ✓      |
+
+### SQL Solution
+```sql
+SELECT si.roll_number, si.name
+FROM student_information si
+JOIN examination_marks em ON si.roll_number = em.roll_number
+WHERE (em.subject_one + em.subject_two + em.subject_three) < 100;
+```
+
+### Key Concepts Used
+- **INNER JOIN**: Combining related tables
+- **Arithmetic operations**: Adding multiple columns
+- **Table aliases**: Using `si` and `em` for shorter references
+- **Composite conditions**: Using parentheses for calculation order
+
+### Expected Output
+```
+2 Rachel
+3 Christopher
+```
+
+---
+
+## Question 3: International Phone Number Formatting
+
+### Problem Statement
+Retrieve customer information with phone numbers formatted as +COUNTRY_CODE PHONENUMBER by joining customer and country code tables.
+
+### Database Schema
+```
+customers Table:
+- customer_id (Integer, Primary Key): Unique customer identifier
+- name (String): Customer name [1, 20] characters
+- phone_number (String): Phone number [6, 13] characters
+- country (String): Country name (Foreign Key)
+
+country_codes Table:
+- country (String, Primary Key): Country name
+- country_code (String): International dialing code
+```
+
+### Sample Data Analysis
+| Customer | Country | Phone | Country Code | Formatted Phone |
+|----------|---------|-------|--------------|-----------------|
+| Raghav   | India   | 951341341 | 91 | +91951341341 |
+| Jake     | USA     | 52341351  | 1  | +152341351   |
+| Alice    | USA     | 61341351  | 1  | +161341351   |
+
+### SQL Solution
+```sql
+SELECT 
+    c.customer_id,
+    c.name,
+    CONCAT('+', cc.country_code, c.phone_number) AS phone_number
+FROM customers c
+JOIN country_codes cc ON c.country = cc.country
+ORDER BY c.customer_id;
+```
+
+### Key Concepts Used
+- **INNER JOIN**: Linking tables via foreign key relationship
+- **CONCAT() function**: String concatenation
+- **Column aliasing**: Using `AS` to rename output column
+- **ORDER BY**: Sorting results by customer_id
+- **Table aliases**: Shorter references (`c` and `cc`)
+
+### Expected Output
+```
+1 Raghav +91951341341
+2 Jake +152341351
+3 Alice +161341351
+```
+
+---
+
+## Important SQL Best Practices
+
+### 1. Query Optimization
+- Use appropriate indexes on frequently queried columns
+- Avoid SELECT * when specific columns are needed
+- Use WHERE clauses to limit result sets
+- Consider query execution order: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY
+
+### 2. Code Readability
+- Use meaningful table aliases
+- Format queries with proper indentation
+- Use consistent naming conventions
+- Add comments for complex logic
+
+### 3. Data Integrity
+- Always validate data types in WHERE conditions
+- Handle NULL values appropriately
+- Use proper JOIN types for business logic
+- Ensure foreign key relationships are maintained
+
+### 4. Common Patterns
+- **Filtering**: Use WHERE for row-level conditions
+- **Aggregation**: Use GROUP BY with aggregate functions
+- **Sorting**: Use ORDER BY for result organization
+- **Joining**: Use appropriate JOIN types for data relationships
+- **String manipulation**: Use built-in functions like CONCAT, SUBSTRING
+
+### 5. Performance Considerations
+- Limit result sets when possible
+- Use EXISTS instead of IN for subqueries when appropriate
+- Consider indexing strategy for frequently joined columns
+- Avoid functions in WHERE clauses on large datasets
+
+---
+
+## Summary
+
+These examples demonstrate fundamental SQL concepts:
+
+1. **Basic filtering** with numerical comparisons
+2. **Table joins** with related data
+3. **String manipulation** and formatting
+4. **Arithmetic operations** across columns
+5. **Result ordering** and presentation
+
+Each solution showcases different aspects of SQL querying, from simple WHERE conditions to complex multi-table operations with data transformation.
